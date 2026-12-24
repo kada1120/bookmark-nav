@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>書籤導航</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --mark-bg: #fef08a;
+      --mark-text: #713f12;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --header-bg: rgba(244, 246, 249, 0.86);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0c1017;
+      --surface: #141a24;
+      --surface-subtle: #10161f;
+      --surface-hover: #1c2432;
+      --border: #232c3b;
+      --border-strong: #334155;
+      --text: #eef2f7;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb0;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --mark-bg: rgba(250, 204, 21, 0.28);
+      --mark-text: #fde68a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --header-bg: rgba(12, 16, 23, 0.86);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Hiragino Sans", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 200px;
+      max-width: 480px;
+      margin-left: auto;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 58px 0 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .search-wrap.has-value .search-kbd {
+      display: none;
+    }
+
+    .search-wrap.has-value .search-clear {
+      display: flex;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn-primary:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    /* Main Content */
+    main {
+      padding: 20px 0 40px;
+      min-height: calc(100vh - 140px);
+    }
+
+    /* Quick Jump Bar */
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .chip.is-open {
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .chip.is-open .chip-dot {
+      background: var(--accent);
+    }
+
+    .chip-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Search Banner */
+    .search-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .search-banner.visible {
+      display: flex;
+    }
+
+    .search-banner-clear {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .search-banner-clear:hover {
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    /* Status Notice */
+    .notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notice.visible {
+      display: flex;
+    }
+
+    .notice.is-error {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.28);
+      color: var(--danger);
+    }
+
+    /* Folder Cards */
+    .folders-root {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .folder-card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .folder-card.nested {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: none;
+      border-color: var(--border);
+    }
+
+    .folder-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .folder-card.nested > .folder-header {
+      padding: 10px 13px;
+    }
+
+    .folder-header:hover {
+      background: var(--surface-hover);
+    }
+
+    .folder-header:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .chevron {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .folder-card.expanded > .folder-header .chevron {
+      transform: rotate(90deg);
+    }
+
+    .folder-icon {
+      display: flex;
+      align-items: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .folder-card.is-bar > .folder-header .folder-icon {
+      color: var(--accent);
+    }
+
+    .folder-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .folder-card.nested > .folder-header .folder-title {
+      font-size: 0.9rem;
+    }
+
+    .folder-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .folder-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .folder-card.nested > .folder-header .folder-count {
+      background: var(--surface);
+    }
+
+    .folder-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .folder-card.nested > .folder-body {
+      padding: 8px 12px 12px;
+    }
+
+    .folder-card.expanded > .folder-body {
+      display: block;
+    }
+
+    .folder-empty {
+      padding: 14px 4px 6px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* Links Grid */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .folder-card.nested .links-grid {
+      margin-top: 6px;
+      grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      min-width: 0;
+    }
+
+    .link-card:hover {
+      border-color: var(--accent-border);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .link-card:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .link-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+      user-select: none;
+      letter-spacing: 0.02em;
+    }
+
+    .link-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .link-title {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .link-host {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .link-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .folder-children {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .folder-card.nested .folder-children {
+      margin-top: 10px;
+      padding-left: 10px;
+      border-left: 2px solid var(--border);
+    }
+
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* Empty / Setup / Error State */
+    .state-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      text-align: center;
+      max-width: 560px;
+      margin: 40px auto;
+    }
+
+    .state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .state-title {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .state-desc {
+      margin: 0 0 20px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .state-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .drop-overlay.active {
+      display: flex;
+    }
+
+    .drop-box {
+      background: var(--surface);
+      border: 2px dashed var(--accent);
+      border-radius: 18px;
+      padding: 42px 48px;
+      text-align: center;
+      color: var(--text);
+      box-shadow: var(--shadow-md);
+      max-width: 420px;
+    }
+
+    .drop-box strong {
+      display: block;
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .drop-box span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 0 24px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .search-wrap {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
+        margin-left: 0;
+      }
+
+      .actions {
+        margin-left: auto;
+      }
+
+      .btn-label-mobile-hide {
+        display: none;
+      }
+
+      .btn-compact-mobile {
+        width: 36px;
+        padding: 0;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 0 14px;
+      }
+
+      .links-grid,
+      .folder-card.nested .links-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .folder-header {
+        padding: 12px 13px;
+      }
+
+      .folder-body {
+        padding: 4px 12px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">書籤導航</span>
+            <span class="brand-meta" id="statsMeta">載入中...</span>
+          </div>
+        </div>
+
+        <div class="search-wrap" id="searchWrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="搜尋書籤標題、網址或資料夾（支援多關鍵字）"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="搜尋書籤"
+          />
+          <span class="search-kbd" aria-hidden="true">/</span>
+          <button type="button" id="searchClear" class="search-clear" title="清除搜尋" aria-label="清除搜尋">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-compact-mobile" id="expandAllBtn" title="全部展開">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="7 13 12 18 17 13"></polyline>
+              <polyline points="7 6 12 11 17 6"></polyline>
+            </svg>
+            <span class="btn-label-mobile-hide">全部展開</span>
+          </button>
+
+          <button type="button" class="btn btn-compact-mobile" id="collapseAllBtn" title="全部收合">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 11 12 6 7 11"></polyline>
+              <polyline points="17 18 12 13 7 18"></polyline>
+            </svg>
+            <span class="btn-label-mobile-hide">全部收合</span>
+          </button>
+
+          <button type="button" class="btn btn-compact-mobile" id="resetViewBtn" title="重設為預設（只展開書籤列）">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-mobile-hide">預設檢視</span>
+          </button>
+
+          <button type="button" class="btn btn-icon" id="reloadBtn" title="強制重新讀取 ./bookmarks.html" aria-label="強制重新讀取 bookmarks.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-icon" id="openFileBtn" title="選取本機 bookmarks.html 預覽" aria-label="選取本機 bookmarks.html 預覽">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-icon" id="themeBtn" title="切換淺色 / 深色模式" aria-label="切換淺色或深色模式">
+            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="noticeBar" class="notice" role="status">
+      <span id="noticeText"></span>
+      <button type="button" class="btn" id="noticeCloseBtn" style="height:28px;padding:0 9px;font-size:0.76rem;">關閉</button>
+    </div>
+
+    <div id="searchBanner" class="search-banner" role="status">
+      <span id="searchBannerText"></span>
+      <button type="button" class="search-banner-clear" id="searchBannerClear">清除搜尋</button>
+    </div>
+
+    <nav id="quickBar" class="quick-bar" aria-label="頂層資料夾快速跳轉"></nav>
+
+    <div id="contentArea"></div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span id="footerSource">資料來源：./bookmarks.html（防快取讀取）</span>
+        <span>預設只展開「書籤列 / Bookmark Bar」，其餘資料夾自動收合並記住你的操作</span>
+      </div>
+    </div>
+  </footer>
+
+  <input type="file" id="fileInput" class="hidden-input" accept=".html,.htm,text/html" />
+
+  <div id="dropOverlay" class="drop-overlay" aria-hidden="true">
+    <div class="drop-box">
+      <strong>放開即可預覽書籤檔</strong>
+      <span>支援由 Brave、Chrome、Edge、Firefox 或 Safari 匯出的 bookmarks.html</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BOOKMARKS_FILE = './bookmarks.html';
+      const STORAGE_THEME_KEY = 'bm_nav_theme_v2';
+      const STORAGE_COLLAPSE_KEY = 'bm_nav_collapse_v2';
+
+      const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'ftp:', 'mailto:']);
+
+      const BOOKMARK_BAR_NAMES = new Set([
+        '書籤列',
+        '書簽列',
+        '书签列',
+        '書籤工具列',
+        '书签工具栏',
+        '书签栏',
+        '書籤欄',
+        'bookmark bar',
+        'bookmarks bar',
+        'bookmark toolbar',
+        'bookmarks toolbar',
+        'personal toolbar',
+        'personal toolbar folder',
+        'favorites bar',
+        'favourite bar',
+        'favourites bar',
+        '我的最愛列'
+      ]);
+
+      const AVATAR_PALETTE = [
+        '#2563eb', '#0891b2', '#0d9488', '#16a34a',
+        '#4f46e5', '#7c3aed', '#c026d3', '#e11d48',
+        '#ea580c', '#ca8a04', '#475569', '#0284c7'
+      ];
+
+      const SVG_CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+      const SVG_FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+      const SVG_BAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
+
+      const state = {
+        folders: [],
+        allFoldersFlat: [],
+        totalLinks: 0,
+        totalFolders: 0,
+        sourceLabel: '',
+        loadedAt: null,
+        searchQuery: '',
+        overrides: loadOverrides()
+      };
+
+      const el = {
+        statsMeta: document.getElementById('statsMeta'),
+        searchWrap: document.getElementById('searchWrap'),
+        searchInput: document.getElementById('searchInput'),
+        searchClear: document.getElementById('searchClear'),
+        searchBanner: document.getElementById('searchBanner'),
+        searchBannerText: document.getElementById('searchBannerText'),
+        searchBannerClear: document.getElementById('searchBannerClear'),
+        quickBar: document.getElementById('quickBar'),
+        contentArea: document.getElementById('contentArea'),
+        noticeBar: document.getElementById('noticeBar'),
+        noticeText: document.getElementById('noticeText'),
+        noticeCloseBtn: document.getElementById('noticeCloseBtn'),
+        footerSource: document.getElementById('footerSource'),
+        expandAllBtn: document.getElementById('expandAllBtn'),
+        collapseAllBtn: document.getElementById('collapseAllBtn'),
+        resetViewBtn: document.getElementById('resetViewBtn'),
+        reloadBtn: document.getElementById('reloadBtn'),
+        openFileBtn: document.getElementById('openFileBtn'),
+        fileInput: document.getElementById('fileInput'),
+        themeBtn: document.getElementById('themeBtn'),
+        themeIconSun: document.getElementById('themeIconSun'),
+        themeIconMoon: document.getElementById('themeIconMoon'),
+        dropOverlay: document.getElementById('dropOverlay')
+      };
+
+      /* ---------- Safe Storage Helpers ---------- */
+      function storageGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function storageSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          // Ignore quota or privacy mode errors
+        }
+      }
+
+      function loadOverrides() {
+        const raw = storageGet(STORAGE_COLLAPSE_KEY);
+        if (!raw) return {};
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            return parsed;
+          }
+        } catch (err) {
+          // Ignore corrupted state
+        }
+        return {};
+      }
+
+      function saveOverrides() {
+        storageSet(STORAGE_COLLAPSE_KEY, JSON.stringify(state.overrides));
+      }
+
+      /* ---------- Theme ---------- */
+      function getPreferredTheme() {
+        const saved = storageGet(STORAGE_THEME_KEY);
+        if (saved === 'dark' || saved === 'light') return saved;
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
+        return 'light';
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+        el.themeIconSun.style.display = isDark ? 'none' : 'block';
+        el.themeIconMoon.style.display = isDark ? 'block' : 'none';
+        el.themeBtn.setAttribute('title', isDark ? '切換為淺色模式' : '切換為深色模式');
+      }
+
+      function initTheme() {
+        applyTheme(getPreferredTheme());
+        if (window.matchMedia) {
+          const mq = window.matchMedia('(prefers-color-scheme: dark)');
+          const onChange = (e) => {
+            if (!storageGet(STORAGE_THEME_KEY)) {
+              applyTheme(e.matches ? 'dark' : 'light');
+            }
+          };
+          if (mq.addEventListener) mq.addEventListener('change', onChange);
+        }
+      }
+
+      /* ---------- Security & Text Utilities ---------- */
+      function sanitizeUrl(rawUrl) {
+        if (!rawUrl) return null;
+        try {
+          const u = new URL(rawUrl);
+          if (!ALLOWED_PROTOCOLS.has(u.protocol.toLowerCase())) {
+            return null;
+          }
+          return u.href;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function extractHost(safeUrl) {
+        try {
+          const u = new URL(safeUrl);
+          if (u.protocol === 'mailto:') {
+            return u.pathname;
+          }
+          return u.host || safeUrl;
+        } catch (err) {
+          return safeUrl;
+        }
+      }
+
+      function getInitialLetter(title, host) {
+        const cleanHost = (host || '').replace(/^www\./i, '').trim();
+        if (cleanHost && /^[a-z0-9]/i.test(cleanHost)) {
+          return cleanHost.charAt(0).toUpperCase();
+        }
+        const t = (title || '').trim();
+        return t ? Array.from(t)[0].toUpperCase() : '•';
+      }
+
+      function pickColor(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+          hash = ((hash << 5) - hash) + str.charCodeAt(i);
+          hash |= 0;
+        }
+        return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+      }
+
+      function normalizeText(str) {
+        return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      const ROOT_WRAPPER_NAMES = new Set(['bookmarks', '書籤', '书签', 'favorites', 'favourites', '我的最愛']);
+
+      function isBookmarkBarFolder(title, h3El, depth, parentTitle) {
+        if (h3El && h3El.getAttribute) {
+          const attr = h3El.getAttribute('personal_toolbar_folder');
+          if (attr && attr.toLowerCase() === 'true') {
+            return true;
+          }
+        }
+        const matchedName = BOOKMARK_BAR_NAMES.has(normalizeText(title));
+        if (!matchedName) return false;
+        if (depth === 0) return true;
+        // Handle exporters that wrap everything in a single "Bookmarks" / "書籤" root folder
+        if (depth === 1 && ROOT_WRAPPER_NAMES.has(normalizeText(parentTitle))) {
+          return true;
+        }
+        return false;
+      }
+
+      function appendHighlightedText(parent, text, terms) {
+        const str = text || '';
+        if (!terms || terms.length === 0 || !str) {
+          parent.textContent = str;
+          return;
+        }
+        const escaped = terms
+          .filter(Boolean)
+          .sort((a, b) => b.length - a.length)
+          .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        if (escaped.length === 0) {
+          parent.textContent = str;
+          return;
+        }
+        const regex = new RegExp('(' + escaped.join('|') + ')', 'gi');
+        const parts = str.split(regex);
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          if (!part) continue;
+          if (i % 2 === 1) {
+            const m = document.createElement('mark');
+            m.textContent = part;
+            parent.appendChild(m);
+          } else {
+            parent.appendChild(document.createTextNode(part));
+          }
+        }
+      }
+
+      function showNotice(msg, isError) {
+        el.noticeText.textContent = msg;
+        el.noticeBar.classList.toggle('is-error', Boolean(isError));
+        el.noticeBar.classList.add('visible');
+      }
+
+      function hideNotice() {
+        el.noticeBar.classList.remove('visible');
+      }
+
+      function formatTime(date) {
+        if (!date) return '';
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        const ss = String(date.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      /* ---------- Netscape Bookmark HTML Parser ---------- */
+      function getDirectChild(parent, tagName) {
+        const children = parent.children;
+        for (let i = 0; i < children.length; i++) {
+          if (children[i].tagName === tagName) return children[i];
+        }
+        return null;
+      }
+
+      function stripHeavyIcons(rawHtml) {
+        // Strip embedded base64 data URIs before DOMParser to drastically improve load speed and memory
+        return rawHtml
+          .replace(/\s+ICON\s*=\s*"data:[^"]*"/gi, '')
+          .replace(/\s+ICON\s*=\s*'data:[^']*'/gi, '')
+          .replace(/\s+ICON_URI\s*=\s*"[^"]*"/gi, '')
+          .replace(/\s+ICON_URI\s*=\s*'[^']*'/gi, '');
+      }
+
+      function parseBookmarksHtml(rawHtml) {
+        const cleaned = stripHeavyIcons(rawHtml);
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(cleaned, 'text/html');
+        const rootDL = doc.querySelector('dl');
+
+        const allFoldersFlat = [];
+
+        function parseDL(dlEl, parentIdPath, parentTitlePath, depth) {
+          const folders = [];
+          const links = [];
+          const siblingNameCounts = Object.create(null);
+          const children = Array.from(dlEl.children);
+
+          for (let i = 0; i < children.length; i++) {
+            const node = children[i];
+            const tag = node.tagName;
+
+            if (tag === 'DT') {
+              const h3 = getDirectChild(node, 'H3');
+              if (h3) {
+                const title = (h3.textContent || '').trim() || '未命名資料夾';
+                const dupIdx = (siblingNameCounts[title] || 0) + 1;
+                siblingNameCounts[title] = dupIdx;
+                const keySegment = dupIdx > 1 ? `${title}#${dupIdx}` : title;
+                const id = parentIdPath ? `${parentIdPath} > ${keySegment}` : keySegment;
+                const displayPath = parentTitlePath ? `${parentTitlePath} / ${title}` : title;
+
+                // Chrome/Brave place <DL> inside <DT>; some exporters place it as the next sibling
+                let subDL = getDirectChild(node, 'DL');
+                if (!subDL) {
+                  let j = i + 1;
+                  while (j < children.length && (children[j].tagName === 'P' || children[j].tagName === 'DD')) j++;
+                  if (j < children.length && children[j].tagName === 'DL') {
+                    subDL = children[j];
+                    i = j;
+                  }
+                }
+
+                const isBar = isBookmarkBarFolder(title, h3, depth, parentTitlePath);
+                const parsed = subDL
+                  ? parseDL(subDL, id, displayPath, depth + 1)
+                  : { folders: [], links: [] };
+
+                const totalLinks = parsed.links.length + parsed.folders.reduce((sum, f) => sum + f.totalLinks, 0);
+                const totalFolders = parsed.folders.length + parsed.folders.reduce((sum, f) => sum + f.totalFolders, 0);
+
+                const folderObj = {
+                  id,
+                  title,
+                  displayPath,
+                  depth,
+                  isBookmarkBar: isBar,
+                  folders: parsed.folders,
+                  links: parsed.links,
+                  totalLinks,
+                  totalFolders,
+                  searchPathLower: displayPath.toLowerCase()
+                };
+
+                folders.push(folderObj);
+                allFoldersFlat.push(folderObj);
+                continue;
+              }
+
+              const a = getDirectChild(node, 'A');
+              if (a) {
+                const safeUrl = sanitizeUrl((a.getAttribute('href') || '').trim());
+                if (safeUrl) {
+                  const title = (a.textContent || '').trim() || safeUrl;
+                  let desc = '';
+                  const innerDD = getDirectChild(node, 'DD');
+                  if (innerDD) {
+                    desc = (innerDD.textContent || '').trim();
+                  } else if (i + 1 < children.length && children[i + 1].tagName === 'DD') {
+                    desc = (children[i + 1].textContent || '').trim();
+                  }
+                  const host = extractHost(safeUrl);
+                  links.push({
+                    title,
+                    url: safeUrl,
+                    host,
+                    desc,
+                    folderPath: parentTitlePath,
+                    searchText: `${title}\n${safeUrl}\n${host}\n${desc}\n${parentTitlePath}`.toLowerCase()
+                  });
+                }
+                continue;
+              }
+            } else if (tag === 'DL') {
+              const nested = parseDL(node, parentIdPath, parentTitlePath, depth);
+              folders.push(...nested.folders);
+              links.push(...nested.links);
+            } else if (tag === 'P' && node.children.length > 0) {
+              const nested = parseDL(node, parentIdPath, parentTitlePath, depth);
+              folders.push(...nested.folders);
+              links.push(...nested.links);
+            }
+          }
+
+          return { folders, links };
+        }
+
+        let topFolders = [];
+        if (rootDL) {
+          const rootParsed = parseDL(rootDL, '', '', 0);
+          topFolders = rootParsed.folders;
+
+          // If there are loose bookmarks directly at root level, group them cleanly
+          if (rootParsed.links.length > 0) {
+            const ungrouped = {
+              id: '__ungrouped__',
+              title: '未分類書籤',
+              displayPath: '未分類書籤',
+              depth: 0,
+              isBookmarkBar: false,
+              folders: [],
+              links: rootParsed.links,
+              totalLinks: rootParsed.links.length,
+              totalFolders: 0,
+              searchPathLower: '未分類書籤'
+            };
+            topFolders.push(ungrouped);
+            allFoldersFlat.push(ungrouped);
+          }
+        } else {
+          // Fallback: flat HTML file containing <a> tags only
+          const anchors = Array.from(doc.querySelectorAll('a[href]'));
+          const fallbackLinks = [];
+          anchors.forEach((a) => {
+            const safeUrl = sanitizeUrl((a.getAttribute('href') || '').trim());
+            if (!safeUrl) return;
+            const title = (a.textContent || '').trim() || safeUrl;
+            const host = extractHost(safeUrl);
+            fallbackLinks.push({
+              title,
+              url: safeUrl,
+              host,
+              desc: '',
+              folderPath: '匯入書籤',
+              searchText: `${title}\n${safeUrl}\n${host}`.toLowerCase()
+            });
+          });
+          if (fallbackLinks.length > 0) {
+            const fallbackFolder = {
+              id: '匯入書籤',
+              title: '匯入書籤',
+              displayPath: '匯入書籤',
+              depth: 0,
+              isBookmarkBar: true,
+              folders: [],
+              links: fallbackLinks,
+              totalLinks: fallbackLinks.length,
+              totalFolders: 0,
+              searchPathLower: '匯入書籤'
+            };
+            topFolders.push(fallbackFolder);
+            allFoldersFlat.push(fallbackFolder);
+          }
+        }
+
+        const totalLinks = topFolders.reduce((sum, f) => sum + f.totalLinks, 0);
+        const totalFolders = allFoldersFlat.length;
+
+        return { folders: topFolders, allFoldersFlat, totalLinks, totalFolders };
+      }
+
+      /* ---------- Expand / Collapse Logic ---------- */
+      function isFolderExpanded(folder) {
+        if (Object.prototype.hasOwnProperty.call(state.overrides, folder.id)) {
+          return Boolean(state.overrides[folder.id]);
+        }
+        // 核心規則：除了「書籤列」或「Bookmark Bar」之外，其餘所有資料夾預設全部收合
+        return Boolean(folder.isBookmarkBar);
+      }
+
+      function setFolderOverride(folder, expanded) {
+        const defaultVal = Boolean(folder.isBookmarkBar);
+        if (expanded === defaultVal) {
+          delete state.overrides[folder.id];
+        } else {
+          state.overrides[folder.id] = expanded;
+        }
+        saveOverrides();
+      }
+
+      /* ---------- Filtering for Search ---------- */
+      function filterFolderTree(folder, terms) {
+        const matchedLinks = folder.links.filter((link) =>
+          terms.every((term) => link.searchText.includes(term))
+        );
+        const matchedSubfolders = [];
+        for (let i = 0; i < folder.folders.length; i++) {
+          const filteredSub = filterFolderTree(folder.folders[i], terms);
+          if (filteredSub) matchedSubfolders.push(filteredSub);
+        }
+        const totalMatches = matchedLinks.length + matchedSubfolders.reduce((s, f) => s + f.totalMatches, 0);
+        if (totalMatches === 0) return null;
+
+        return {
+          folder,
+          links: matchedLinks,
+          subfolders: matchedSubfolders,
+          totalMatches
+        };
+      }
+
+      /* ---------- Rendering ---------- */
+      function updateMeta() {
+        if (state.totalFolders === 0 && state.totalLinks === 0) {
+          el.statsMeta.textContent = '尚未載入書籤';
+          el.footerSource.textContent = `資料來源：${BOOKMARKS_FILE}（防快取讀取）`;
+          return;
+        }
+        const timeStr = state.loadedAt ? ` · 更新於 ${formatTime(state.loadedAt)}` : '';
+        el.statsMeta.textContent = `${state.totalLinks} 個書籤 · ${state.totalFolders} 個資料夾`;
+        el.footerSource.textContent = `來源：${state.sourceLabel}${timeStr}`;
+      }
+
+      function updateQuickBar() {
+        el.quickBar.textContent = '';
+        if (state.searchQuery.trim() || state.folders.length <= 1) {
+          el.quickBar.style.display = 'none';
+          return;
+        }
+        el.quickBar.style.display = 'flex';
+        state.folders.forEach((folder) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (isFolderExpanded(folder) ? ' is-open' : '');
+          btn.dataset.folderId = folder.id;
+
+          const dot = document.createElement('span');
+          dot.className = 'chip-dot';
+
+          const label = document.createElement('span');
+          label.textContent = folder.title;
+
+          const count = document.createElement('span');
+          count.className = 'chip-count';
+          count.textContent = String(folder.totalLinks);
+
+          btn.appendChild(dot);
+          btn.appendChild(label);
+          btn.appendChild(count);
+
+          btn.addEventListener('click', () => {
+            jumpToFolder(folder.id);
+          });
+
+          el.quickBar.appendChild(btn);
+        });
+      }
+
+      function createLinkCard(link, terms) {
+        const a = document.createElement('a');
+        a.className = 'link-card';
+        a.href = link.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.title = link.desc ? `${link.title}\n${link.url}\n${link.desc}` : `${link.title}\n${link.url}`;
+
+        const avatar = document.createElement('div');
+        avatar.className = 'link-avatar';
+        avatar.style.backgroundColor = pickColor(link.host || link.title);
+        avatar.textContent = getInitialLetter(link.title, link.host);
+        avatar.setAttribute('aria-hidden', 'true');
+
+        const info = document.createElement('div');
+        info.className = 'link-info';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'link-title';
+        appendHighlightedText(titleEl, link.title, terms);
+
+        const hostEl = document.createElement('span');
+        hostEl.className = 'link-host';
+        appendHighlightedText(hostEl, link.host, terms);
+
+        info.appendChild(titleEl);
+        info.appendChild(hostEl);
+
+        if (link.desc) {
+          const descEl = document.createElement('span');
+          descEl.className = 'link-desc';
+          appendHighlightedText(descEl, link.desc, terms);
+          info.appendChild(descEl);
+        }
+
+        a.appendChild(avatar);
+        a.appendChild(info);
+        return a;
+      }
+
+      function populateFolderBody(bodyEl, links, subfolders, terms, isSearchMode) {
+        bodyEl.textContent = '';
+
+        if (links.length === 0 && subfolders.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'folder-empty';
+          empty.textContent = '此資料夾目前沒有書籤。';
+          bodyEl.appendChild(empty);
+          return;
+        }
+
+        if (links.length > 0) {
+          const grid = document.createElement('div');
+          grid.className = 'links-grid';
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < links.length; i++) {
+            frag.appendChild(createLinkCard(links[i], terms));
+          }
+          grid.appendChild(frag);
+          bodyEl.appendChild(grid);
+        }
+
+        if (subfolders.length > 0) {
+          const childrenWrap = document.createElement('div');
+          childrenWrap.className = 'folder-children';
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < subfolders.length; i++) {
+            const sub = subfolders[i];
+            if (isSearchMode) {
+              frag.appendChild(createFolderSection(sub.folder, sub.links, sub.subfolders, terms, true, sub.totalMatches));
+            } else {
+              frag.appendChild(createFolderSection(sub, sub.links, sub.folders, terms, false, sub.totalLinks));
+            }
+          }
+          childrenWrap.appendChild(frag);
+          bodyEl.appendChild(childrenWrap);
+        }
+      }
+
+      function createFolderSection(folder, links, subfolders, terms, isSearchMode, displayCount) {
+        const expanded = isSearchMode ? true : isFolderExpanded(folder);
+
+        const section = document.createElement('section');
+        section.className = 'folder-card'
+          + (folder.depth > 0 ? ' nested' : '')
+          + (folder.isBookmarkBar ? ' is-bar' : '')
+          + (expanded ? ' expanded' : '');
+        section.dataset.folderId = folder.id;
+
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'folder-header';
+        headerBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+        const chev = document.createElement('span');
+        chev.className = 'chevron';
+        chev.setAttribute('aria-hidden', 'true');
+        chev.innerHTML = SVG_CHEVRON;
+
+        const icon = document.createElement('span');
+        icon.className = 'folder-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = folder.isBookmarkBar ? SVG_BAR : SVG_FOLDER;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'folder-title';
+        appendHighlightedText(titleSpan, folder.title, terms);
+
+        headerBtn.appendChild(chev);
+        headerBtn.appendChild(icon);
+        headerBtn.appendChild(titleSpan);
+
+        if (folder.isBookmarkBar && !isSearchMode) {
+          const badge = document.createElement('span');
+          badge.className = 'folder-badge';
+          badge.textContent = '預設展開';
+          headerBtn.appendChild(badge);
+        }
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'folder-count';
+        countSpan.textContent = String(displayCount);
+        countSpan.title = folder.totalFolders > 0 && !isSearchMode
+          ? `共 ${folder.totalLinks} 個書籤（含 ${folder.totalFolders} 個子資料夾）`
+          : `${displayCount} 個書籤`;
+        headerBtn.appendChild(countSpan);
+
+        const body = document.createElement('div');
+        body.className = 'folder-body';
+
+        if (expanded) {
+          populateFolderBody(body, links, subfolders, terms, isSearchMode);
+          body.dataset.rendered = '1';
+        }
+
+        headerBtn.addEventListener('click', () => {
+          const nowExpanded = section.classList.contains('expanded');
+          const nextExpanded = !nowExpanded;
+          section.classList.toggle('expanded', nextExpanded);
+          headerBtn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+
+          // Lazy render body only on first expand for fast initial load on huge bookmark files
+          if (nextExpanded && body.dataset.rendered !== '1') {
+            populateFolderBody(body, links, subfolders, terms, isSearchMode);
+            body.dataset.rendered = '1';
+          }
+
+          if (!isSearchMode) {
+            setFolderOverride(folder, nextExpanded);
+            if (folder.depth === 0) updateQuickBar();
+          }
+        });
+
+        section.appendChild(headerBtn);
+        section.appendChild(body);
+        return section;
+      }
+
+      function jumpToFolder(folderId) {
+        const folder = state.allFoldersFlat.find((f) => f.id === folderId);
+        if (!folder) return;
+
+        if (!isFolderExpanded(folder)) {
+          setFolderOverride(folder, true);
+          render();
+        }
+
+        const sections = el.contentArea.querySelectorAll('section[data-folder-id]');
+        let target = null;
+        for (let i = 0; i < sections.length; i++) {
+          if (sections[i].dataset.folderId === folderId) {
+            target = sections[i];
+            break;
+          }
+        }
+        if (target) {
+          const topbarHeight = document.querySelector('.topbar').offsetHeight || 64;
+          const top = target.getBoundingClientRect().top + window.scrollY - topbarHeight - 14;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          target.classList.add('highlight');
+          window.setTimeout(() => target.classList.remove('highlight'), 1200);
+        }
+      }
+
+      function renderEmptyState(title, desc, showRetry) {
+        el.quickBar.style.display = 'none';
+        el.searchBanner.classList.remove('visible');
+        el.contentArea.textContent = '';
+
+        const card = document.createElement('div');
+        card.className = 'state-card';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'state-icon';
+        iconWrap.innerHTML = SVG_BAR;
+
+        const h = document.createElement('h2');
+        h.className = 'state-title';
+        h.textContent = title;
+
+        const p = document.createElement('p');
+        p.className = 'state-desc';
+        p.textContent = desc;
+
+        const actions = document.createElement('div');
+        actions.className = 'state-actions';
+
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'btn btn-primary';
+        pickBtn.textContent = '選取本機 bookmarks.html';
+        pickBtn.addEventListener('click', () => el.fileInput.click());
+        actions.appendChild(pickBtn);
+
+        const demoBtn = document.createElement('button');
+        demoBtn.type = 'button';
+        demoBtn.className = 'btn';
+        demoBtn.textContent = '載入示範書籤';
+        demoBtn.addEventListener('click', loadDemoData);
+        actions.appendChild(demoBtn);
+
+        if (showRetry) {
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn';
+          retryBtn.textContent = '重新讀取伺服器檔案';
+          retryBtn.addEventListener('click', () => fetchServerBookmarks(true));
+          actions.appendChild(retryBtn);
+        }
+
+        card.appendChild(iconWrap);
+        card.appendChild(h);
+        card.appendChild(p);
+        card.appendChild(actions);
+        el.contentArea.appendChild(card);
+      }
+
+      function render() {
+        updateMeta();
+
+        if (state.folders.length === 0) {
+          renderEmptyState(
+            '找不到可顯示的書籤',
+            '請確認同目錄已上傳由瀏覽器匯出的 bookmarks.html，或直接將檔案拖曳到這個視窗預覽。',
+            true
+          );
+          return;
+        }
+
+        const query = state.searchQuery.trim();
+        const terms = query
+          ? query.toLowerCase().split(/\s+/).filter(Boolean)
+          : [];
+        const isSearchMode = terms.length > 0;
+
+        el.searchWrap.classList.toggle('has-value', query.length > 0);
+        el.contentArea.textContent = '';
+
+        const rootWrap = document.createElement('div');
+        rootWrap.className = 'folders-root';
+
+        if (isSearchMode) {
+          el.quickBar.style.display = 'none';
+          const filtered = [];
+          let totalMatches = 0;
+
+          for (let i = 0; i < state.folders.length; i++) {
+            const res = filterFolderTree(state.folders[i], terms);
+            if (res) {
+              filtered.push(res);
+              totalMatches += res.totalMatches;
+            }
+          }
+
+          el.searchBannerText.textContent = totalMatches > 0
+            ? `找到 ${totalMatches} 個符合「${query}」的書籤（已暫時展開相符資料夾）`
+            : `找不到符合「${query}」的書籤`;
+          el.searchBanner.classList.add('visible');
+
+          if (filtered.length === 0) {
+            const card = document.createElement('div');
+            card.className = 'state-card';
+            const p = document.createElement('p');
+            p.className = 'state-desc';
+            p.style.marginBottom = '16px';
+            p.textContent = `沒有任何書籤符合關鍵字「${query}」，試試縮短關鍵字或使用其他詞語。`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn';
+            btn.textContent = '清除搜尋';
+            btn.addEventListener('click', clearSearch);
+            card.appendChild(p);
+            card.appendChild(btn);
+            el.contentArea.appendChild(card);
+            return;
+          }
+
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < filtered.length; i++) {
+            const item = filtered[i];
+            frag.appendChild(
+              createFolderSection(item.folder, item.links, item.subfolders, terms, true, item.totalMatches)
+            );
+          }
+          rootWrap.appendChild(frag);
+        } else {
+          el.searchBanner.classList.remove('visible');
+          updateQuickBar();
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < state.folders.length; i++) {
+            const folder = state.folders[i];
+            frag.appendChild(
+              createFolderSection(folder, folder.links, folder.folders, [], false, folder.totalLinks)
+            );
+          }
+          rootWrap.appendChild(frag);
+        }
+
+        el.contentArea.appendChild(rootWrap);
+      }
+
+      /* ---------- Data Loading ---------- */
+      function applyParsedBookmarks(rawHtml, sourceLabel) {
+        const parsed = parseBookmarksHtml(rawHtml);
+        state.folders = parsed.folders;
+        state.allFoldersFlat = parsed.allFoldersFlat;
+        state.totalLinks = parsed.totalLinks;
+        state.totalFolders = parsed.totalFolders;
+        state.sourceLabel = sourceLabel;
+        state.loadedAt = new Date();
+        render();
+      }
+
+      async function fetchServerBookmarks(isManualReload) {
+        hideNotice();
+        if (window.location.protocol === 'file:') {
+          state.folders = [];
+          state.allFoldersFlat = [];
+          state.totalLinks = 0;
+          state.totalFolders = 0;
+          updateMeta();
+          renderEmptyState(
+            '目前以本機 file:// 模式開啟',
+            '瀏覽器安全限制無法直接自動讀取同目錄的 bookmarks.html。放上 HestiaCP 網站目錄後會自動防快取載入；現在你也可以直接拖曳檔案進來或點下方按鈕預覽。',
+            false
+          );
+          return;
+        }
+
+        const cacheBuster = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const url = `${BOOKMARKS_FILE}?t=${cacheBuster}`;
+
+        try {
+          el.statsMeta.textContent = '正在讀取書籤...';
+          const res = await fetch(url, {
+            method: 'GET',
+            cache: 'no-store',
+            headers: {
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+              'Pragma': 'no-cache',
+              'Expires': '0'
+            }
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const htmlText = await res.text();
+          applyParsedBookmarks(htmlText, './bookmarks.html（防快取）');
+          if (isManualReload) {
+            showNotice(`已重新讀取最新 ./bookmarks.html（${state.totalLinks} 個書籤）`, false);
+            window.setTimeout(hideNotice, 3500);
+          }
+        } catch (err) {
+          state.folders = [];
+          state.allFoldersFlat = [];
+          state.totalLinks = 0;
+          state.totalFolders = 0;
+          updateMeta();
+          renderEmptyState(
+            `無法讀取 ${BOOKMARKS_FILE}（${err.message || '讀取失敗'}）`,
+            '請把從 Brave 或 Chrome 匯出的書籤命名為 bookmarks.html，與此 index.html 放在同一個 HestiaCP 網站目錄內。你亦可以直接拖放檔案或載入示範資料測試效果。',
+            true
+          );
+        }
+      }
+
+      function readLocalFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          applyParsedBookmarks(String(reader.result || ''), `本機檔案：${file.name}`);
+          showNotice(`已載入本機預覽「${file.name}」，重新整理頁面後會恢復讀取伺服器檔案。`, false);
+        };
+        reader.onerror = () => {
+          showNotice('讀取本機檔案失敗，請確認檔案格式是否正確。', true);
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function loadDemoData() {
+        const sampleHtml = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>Bookmarks</TITLE>
+<H1>Bookmarks</H1>
+<DL><p>
+    <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">書籤列</H3>
+    <DL><p>
+        <DT><A HREF="https://www.google.com/">Google</A>
+        <DT><A HREF="https://github.com/">GitHub</A>
+        <DT><A HREF="https://dash.cloudflare.com/">Cloudflare Dashboard</A>
+        <DT><A HREF="https://mail.google.com/">Gmail</A>
+        <DT><H3>工作與工具（預設收合）</H3>
+        <DL><p>
+            <DT><A HREF="https://developer.mozilla.org/zh-TW/">MDN Web Docs</A>
+            <DT><A HREF="https://news.ycombinator.com/">Hacker News</A>
+            <DT><H3>雲端管理</H3>
+            <DL><p>
+                <DT><A HREF="https://hestiacp.com/">Hestia Control Panel</A>
+                <DT><A HREF="https://coolify.io/">Coolify</A>
+            </DL><p>
+        </DL><p>
+        <DT><H3>閱讀與學習（預設收合）</H3>
+        <DL><p>
+            <DT><A HREF="https://zh.wikipedia.org/">維基百科</A>
+            <DT><A HREF="https://www.books.com.tw/">博客來</A>
+        </DL><p>
+    </DL><p>
+    <DT><H3>其他書籤</H3>
+    <DL><p>
+        <DT><A HREF="https://www.youtube.com/">YouTube</A>
+        <DT><A HREF="https://www.reddit.com/">Reddit</A>
+        <DT><H3>旅行備查</H3>
+        <DL><p>
+            <DT><A HREF="https://maps.google.com/">Google Maps</A>
+        </DL><p>
+    </DL><p>
+    <DT><H3>行動版書籤</H3>
+    <DL><p>
+        <DT><A HREF="https://www.apple.com/hk/">Apple</A>
+    </DL><p>
+</DL><p>`;
+        state.overrides = {};
+        saveOverrides();
+        applyParsedBookmarks(sampleHtml, '示範資料（預覽模式）');
+        showNotice('已載入示範書籤：僅「書籤列」預設展開，子資料夾及「其他書籤 / 行動版書籤」皆預設收合。', false);
+      }
+
+      /* ---------- Search Controls ---------- */
+      let searchTimer = null;
+      function clearSearch() {
+        el.searchInput.value = '';
+        state.searchQuery = '';
+        render();
+        el.searchInput.focus();
+      }
+
+      /* ---------- Event Bindings ---------- */
+      el.searchInput.addEventListener('input', () => {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(() => {
+          state.searchQuery = el.searchInput.value;
+          render();
+        }, 110);
+      });
+
+      el.searchClear.addEventListener('click', clearSearch);
+      el.searchBannerClear.addEventListener('click', clearSearch);
+      el.noticeCloseBtn.addEventListener('click', hideNotice);
+
+      el.expandAllBtn.addEventListener('click', () => {
+        if (state.allFoldersFlat.length === 0) return;
+        state.allFoldersFlat.forEach((f) => {
+          if (f.isBookmarkBar) {
+            delete state.overrides[f.id];
+          } else {
+            state.overrides[f.id] = true;
+          }
+        });
+        saveOverrides();
+        render();
+      });
+
+      el.collapseAllBtn.addEventListener('click', () => {
+        if (state.allFoldersFlat.length === 0) return;
+        state.allFoldersFlat.forEach((f) => {
+          if (f.isBookmarkBar) {
+            state.overrides[f.id] = false;
+          } else {
+            delete state.overrides[f.id];
+          }
+        });
+        saveOverrides();
+        render();
+      });
+
+      el.resetViewBtn.addEventListener('click', () => {
+        state.overrides = {};
+        saveOverrides();
+        if (state.searchQuery) {
+          el.searchInput.value = '';
+          state.searchQuery = '';
+        }
+        render();
+        showNotice('已重設為預設檢視：只展開「書籤列 / Bookmark Bar」，其餘資料夾已收合。', false);
+        window.setTimeout(hideNotice, 3000);
+      });
+
+      el.reloadBtn.addEventListener('click', () => fetchServerBookmarks(true));
+      el.openFileBtn.addEventListener('click', () => el.fileInput.click());
+      el.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) readLocalFile(file);
+        el.fileInput.value = '';
+      });
+
+      el.themeBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        storageSet(STORAGE_THEME_KEY, next);
+        applyTheme(next);
+      });
+
+      /* Keyboard Shortcuts */
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isTyping = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          el.searchInput.focus();
+          el.searchInput.select();
+          return;
+        }
+        if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          el.searchInput.focus();
+          return;
+        }
+        if (e.key === 'Escape' && document.activeElement === el.searchInput) {
+          if (el.searchInput.value) {
+            el.searchInput.value = '';
+            state.searchQuery = '';
+            render();
+          } else {
+            el.searchInput.blur();
+          }
+        }
+      });
+
+      /* Drag and Drop Support */
+      let dragDepth = 0;
+      document.addEventListener('dragenter', (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+        e.preventDefault();
+        dragDepth += 1;
+        el.dropOverlay.classList.add('active');
+      });
+
+      document.addEventListener('dragover', (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+        e.preventDefault();
+      });
+
+      document.addEventListener('dragleave', (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) el.dropOverlay.classList.remove('active');
+      });
+
+      document.addEventListener('drop', (e) => {
+        if (!e.dataTransfer || !e.dataTransfer.files || e.dataTransfer.files.length === 0) return;
+        e.preventDefault();
+        dragDepth = 0;
+        el.dropOverlay.classList.remove('active');
+        const file = e.dataTransfer.files[0];
+        readLocalFile(file);
+      });
+
+      /* ---------- Init ---------- */
+      initTheme();
+      fetchServerBookmarks(false);
+    })();
+  </script>
+</body>
+</html>
